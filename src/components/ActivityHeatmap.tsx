@@ -133,10 +133,16 @@ export function ActivityHeatmap({
           </div>
 
           {/* Grid body */}
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: `${HEATMAP_AXIS_GAP}px` }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start' }}>
             <div
               style={{
+                position: 'sticky',
+                left: 0,
+                zIndex: 2,
+                backgroundColor: 'var(--bg-card)',
                 width: `${HEATMAP_LABEL_W}px`,
+                paddingRight: `${HEATMAP_AXIS_GAP}px`,
+                boxSizing: 'content-box',
                 display: 'grid',
                 gridTemplateRows: `repeat(7, ${cellSize}px)`,
                 rowGap: `${HEATMAP_GAP}px`,

@@ -74,6 +74,7 @@ export function buildHeatmapSlots(referenceIso: string): HeatmapSlot[] {
 
   const slots: HeatmapSlot[] = [];
   let lastLabeledMonth = -1;
+  let lastLabeledCol = -3;
 
   for (let i = 0; i < 371; i++) {
     const slotUtc = gridStartUtc + i * DAY_MS;
@@ -87,9 +88,10 @@ export function buildHeatmapSlots(referenceIso: string): HeatmapSlot[] {
     const row = i % 7;
 
     let monthLabel: string | null = null;
-    if (inWindow && row === 0 && m !== lastLabeledMonth) {
+    if (inWindow && row === 0 && m !== lastLabeledMonth && col - lastLabeledCol >= 2) {
       monthLabel = MONTHS[m] ?? null;
       lastLabeledMonth = m;
+      lastLabeledCol = col;
     }
 
     slots.push({ index: i, col, row, dateKey, inWindow, monthLabel });

@@ -75,7 +75,7 @@ body {
   color: var(--ink-1);
   font-family: var(--font-sans);
   line-height: 1.5;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -133,6 +133,12 @@ a {
   width: var(--rail-w-collapsed);
   flex-basis: var(--rail-w-collapsed);
   padding: 16px 10px;
+}
+
+.sidebar.collapsed .brand-row {
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
 }
 
 .sidebar-top {
@@ -722,6 +728,15 @@ a {
   .filter-stack {
     flex-direction: row;
     flex-wrap: wrap;
+  }
+
+  .nav-label {
+    width: 100%;
+    padding: 0 2px 2px;
+  }
+
+  .sidebar .icon-btn {
+    display: none;
   }
 
   .main-content {

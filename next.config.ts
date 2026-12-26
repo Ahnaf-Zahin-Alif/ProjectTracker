@@ -12,6 +12,18 @@ const cspHeader = [
   "form-action 'self'"
 ].join('; ');
 
+const cspReportOnlyHeader = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: https:",
+  "font-src 'self' data:",
+  "connect-src 'self'",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'"
+].join('; ');
+
 const nextConfig: NextConfig = {
   trailingSlash: false,
   poweredByHeader: false,
@@ -21,6 +33,7 @@ const nextConfig: NextConfig = {
         source: '/(.*)',
         headers: [
           { key: 'Content-Security-Policy', value: cspHeader },
+          { key: 'Content-Security-Policy-Report-Only', value: cspReportOnlyHeader },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },

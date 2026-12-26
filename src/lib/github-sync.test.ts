@@ -205,4 +205,41 @@ describe('syncGitHubActivity', () => {
 
     expect(insertedLogs[0]?.visibility).toBe('public');
   });
+
+  it('stops paginating once MAX_PAGES (20) is reached', async () => {
+    const nowMs = Date.parse('2026-12-26T12:00:00.000Z');
+    const { adapter } = createMemoryAdapter();
+    let callCount = 0;
+
+    const fetchMock = vi.fn(async () => {
+      callCount++;
+      return new Response(
+        JSON.stringify([
+          {
+            id: `ev-${callCount}`,
+            type: 'WatchEvent',
+            created_at: '2026-12-25T10:00:00.000Z'
+          }
+        ]),
+        {
+          status: 200,
+          headers: {
+            link: `<https://api.github.com/users/owner/events?per_page=100&page=${callCount + 1}>; rel="next"`
+          }
+        }
+      );
+    });
+
+    const result = await syncGitHubActivity({
+      adapter,
+      fetchImpl: fetchMock as unknown as typeof fetch,
+      githubOwner: 'owner',
+      githubToken: 'token',
+      nowMs
+    });
+
+    expect(result.status).toBe('ok');
+    expect(result.fetchedPages).toBe(20);
+    expect(fetchMock).toHaveBeenCalledTimes(20);
+  });
 });

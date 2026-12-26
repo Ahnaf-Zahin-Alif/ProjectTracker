@@ -37,6 +37,8 @@ export function StudioClient({ ownerGithubId }: { ownerGithubId: string }) {
   const [importText, setImportText] = useState('');
   const [importPreview, setImportPreview] = useState<StudioImportedProject[] | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
+  const [importStatus, setImportStatus] = useState<string | null>(null);
+  const [savingImport, setSavingImport] = useState(false);
 
   useEffect(() => {
     setProjects(loadStudioProjects());
@@ -161,11 +163,42 @@ export function StudioClient({ ownerGithubId }: { ownerGithubId: string }) {
 
   const handlePreviewImport = () => {
     setImportError(null);
+    setImportStatus(null);
     try {
       setImportPreview(previewStudioImport(importText));
     } catch {
       setImportPreview(null);
       setImportError('Invalid JSON format.');
+    }
+  };
+
+  const handleSaveImport = async () => {
+    if (!importPreview || importPreview.length === 0) return;
+    setSavingImport(true);
+    setImportError(null);
+    setImportStatus(null);
+    try {
+      const res = await fetch('/api/studio/import', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projects: importPreview })
+      });
+      const data = (await res.json()) as {
+        importedProjects?: number;
+        importedTasks?: number;
+        error?: string;
+      };
+      if (!res.ok) {
+        setImportError(data.error ?? `Import failed (${res.status})`);
+      } else {
+        setImportStatus(
+          `Saved ${data.importedProjects ?? 0} project(s) and ${data.importedTasks ?? 0} task(s) as private.`
+        );
+      }
+    } catch {
+      setImportError('Network error during import.');
+    } finally {
+      setSavingImport(false);
     }
   };
 
@@ -284,6 +317,21 @@ export function StudioClient({ ownerGithubId }: { ownerGithubId: string }) {
                   </li>
                 ))}
               </ul>
+              <div style={{ display: 'flex', gap: '8px', marginTop: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="cta-primary"
+                  onClick={handleSaveImport}
+                  disabled={savingImport || importPreview.length === 0}
+                >
+                  <span>{savingImport ? 'Saving...' : 'Save to DB'}</span>
+                </button>
+                {importStatus && (
+                  <span className="mono" style={{ fontSize: '12px', color: 'var(--c1-fg)' }}>
+                    {importStatus}
+                  </span>
+                )}
+              </div>
             </div>
           )}
         </section>

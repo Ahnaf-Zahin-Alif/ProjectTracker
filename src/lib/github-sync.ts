@@ -3,6 +3,7 @@ import { getOwnerDbPool } from './db';
 const LEASE_NAME = 'github_activity';
 const LEASE_SECONDS = 240;
 const ROLLING_WINDOW_DAYS = 30;
+const MAX_PAGES = 20;
 
 export interface GitHubPushCommit {
   sha?: string;
@@ -207,7 +208,7 @@ export async function syncGitHubActivity(options: SyncOptions = {}): Promise<Syn
   try {
     let nextUrl: string | null = `https://api.github.com/users/${encodeURIComponent(githubOwner)}/events?per_page=100`;
 
-    while (nextUrl) {
+    while (nextUrl && fetchedPages < MAX_PAGES) {
       const response = await fetchImpl(nextUrl, {
         headers: {
           Authorization: `Bearer ${githubToken}`,

@@ -11,12 +11,17 @@ import {
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+function clearOauthState(response: NextResponse): NextResponse {
+  response.cookies.set(OAUTH_STATE_COOKIE_NAME, '', buildSessionCookieOptions(0));
+  return response;
+}
+
 export async function GET(request: NextRequest) {
   const clientId = process.env.GITHUB_CLIENT_ID?.trim();
   const clientSecret = process.env.GITHUB_CLIENT_SECRET?.trim();
   const ownerId = getOwnerGithubId();
   if (!clientId || !clientSecret || !ownerId) {
-    return NextResponse.json({ error: 'OAuth not configured' }, { status: 503 });
+    return clearOauthState(NextResponse.json({ error: 'OAuth not configured' }, { status: 503 }));
   }
 
   const code = request.nextUrl.searchParams.get('code');
@@ -24,7 +29,7 @@ export async function GET(request: NextRequest) {
   const storedState = request.cookies.get(OAUTH_STATE_COOKIE_NAME)?.value;
 
   if (!code || !state || !storedState || !timingSafeEqualString(state, storedState)) {
-    return NextResponse.json({ error: 'Invalid OAuth state' }, { status: 400 });
+    return clearOauthState(NextResponse.json({ error: 'Invalid OAuth state' }, { status: 400 }));
   }
 
   const tokenRes = await fetch('https://github.com/login/oauth/access_token', {
@@ -41,12 +46,12 @@ export async function GET(request: NextRequest) {
   });
 
   if (!tokenRes.ok) {
-    return NextResponse.json({ error: 'OAuth token exchange failed' }, { status: 502 });
+    return clearOauthState(NextResponse.json({ error: 'OAuth token exchange failed' }, { status: 502 }));
   }
 
   const tokenData = (await tokenRes.json()) as { access_token?: string };
   if (!tokenData.access_token) {
-    return NextResponse.json({ error: 'Missing access token' }, { status: 401 });
+    return clearOauthState(NextResponse.json({ error: 'Missing access token' }, { status: 401 }));
   }
 
   const userRes = await fetch('https://api.github.com/user', {
@@ -58,7 +63,7 @@ export async function GET(request: NextRequest) {
   });
 
   if (!userRes.ok) {
-    return NextResponse.json({ error: 'Failed to load GitHub profile' }, { status: 502 });
+    return clearOauthState(NextResponse.json({ error: 'Failed to load GitHub profile' }, { status: 502 }));
   }
 
   const profile = (await userRes.json()) as { id?: number };
@@ -66,17 +71,16 @@ export async function GET(request: NextRequest) {
 
   // Strictly compare immutable numeric GitHub user ID (never username).
   if (!numericId || !timingSafeEqualString(numericId, ownerId)) {
-    return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    return clearOauthState(NextResponse.json({ error: 'Forbidden' }, { status: 403 }));
   }
 
   const sessionToken = signSessionToken(numericId);
   if (!sessionToken) {
-    return NextResponse.json({ error: 'Session secret not configured' }, { status: 503 });
+    return clearOauthState(NextResponse.json({ error: 'Session secret not configured' }, { status: 503 }));
   }
 
   const origin = process.env.APP_ORIGIN?.trim() || request.nextUrl.origin;
   const response = NextResponse.redirect(new URL('/studio', origin));
   response.cookies.set(SESSION_COOKIE_NAME, sessionToken, buildSessionCookieOptions());
-  response.cookies.set(OAUTH_STATE_COOKIE_NAME, '', buildSessionCookieOptions(0));
-  return response;
+  return clearOauthState(response);
 }

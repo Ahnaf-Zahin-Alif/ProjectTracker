@@ -1,0 +1,40 @@
+name: Neon Daily Backup
+
+on:
+  schedule:
+    - cron: '15 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client awscli
+
+      - name: Dump unpooled database and upload encrypted artifact to private S3 bucket
+        env:
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+          BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "${DATABASE_URL_UNPOOLED}"
+          test -n "${BACKUP_S3_BUCKET}"
+          STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
+          OBJECT_KEY="neon-backups/now-ahnaf-${STAMP}.sql.gz"
+          pg_dump --no-owner --no-acl "${DATABASE_URL_UNPOOLED}" | gzip -9 > /tmp/backup.sql.gz
+          if [ -n "${BACKUP_S3_ENDPOINT}" ]; then
+            aws s3 cp /tmp/backup.sql.gz "s3://${BACKUP_S3_BUCKET}/${OBJECT_KEY}" --endpoint-url "${BACKUP_S3_ENDPOINT}"
+          else
+            aws s3 cp /tmp/backup.sql.gz "s3://${BACKUP_S3_BUCKET}/${OBJECT_KEY}"
+          fi
+          rm -f /tmp/backup.sql.gz

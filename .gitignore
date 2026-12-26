@@ -3,9 +3,12 @@ node_modules/
 .pnpm-store/
 
 # Production Build Output
+.next/
 dist/
 dist-ssr/
 *.local
+*.tsbuildinfo
+next-env.d.ts
 
 # Vercel
 .vercel/

@@ -21,7 +21,7 @@ function createPool(connectionString: string, max: number): Pool {
  * Least-privilege public_reader pool. Public `/` MUST read only through this pool.
  */
 export function getPublicDbPool(): Pool | null {
-  const url = process.env.PUBLIC_DATABASE_URL?.trim();
+  const url = (process.env.READER_DATABASE_URL ?? process.env.PUBLIC_DATABASE_URL)?.trim();
   if (!url) return null;
   if (!global.__nowAhnafPublicPool) {
     global.__nowAhnafPublicPool = createPool(url, 3);

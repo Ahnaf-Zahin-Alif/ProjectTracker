@@ -262,7 +262,7 @@ WHERE p.visibility = 'public'
 -- ---------------------------------------------------------------------------
 
 REVOKE ALL ON TABLE projects, tasks, logs, sync_state FROM PUBLIC;
-REVOKE ALL ON VIEW public_projects_v, public_logs_v FROM PUBLIC;
+REVOKE ALL ON TABLE public_projects_v, public_logs_v FROM PUBLIC;
 
 DO $$
 BEGIN

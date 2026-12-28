@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Command,
   Download,
-  LogOut,
   Pause,
   Play,
   RefreshCw,
@@ -26,7 +25,7 @@ import {
 
 const DEFAULT_POMODORO_SECONDS = 25 * 60;
 
-export function StudioClient({ ownerGithubId }: { ownerGithubId: string }) {
+export function StudioClient() {
   const [projects, setProjects] = useState<StudioLocalProject[]>([]);
   const [secondsLeft, setSecondsLeft] = useState(DEFAULT_POMODORO_SECONDS);
   const [running, setRunning] = useState(false);
@@ -202,11 +201,6 @@ export function StudioClient({ ownerGithubId }: { ownerGithubId: string }) {
     }
   };
 
-  const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' });
-    window.location.href = '/';
-  };
-
   const mins = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
   const secs = String(secondsLeft % 60).padStart(2, '0');
 
@@ -215,7 +209,7 @@ export function StudioClient({ ownerGithubId }: { ownerGithubId: string }) {
       <header className="page-header">
         <div>
           <h1 className="page-title">Studio</h1>
-          <p className="page-subtitle mono">Owner ID: {ownerGithubId}</p>
+          <p className="page-subtitle mono">Local-only workspace (127.0.0.1)</p>
         </div>
 
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -235,10 +229,6 @@ export function StudioClient({ ownerGithubId }: { ownerGithubId: string }) {
             <ArrowLeft size={14} aria-hidden="true" />
             <span>Public view</span>
           </Link>
-          <button type="button" className="btn-secondary" onClick={handleLogout}>
-            <LogOut size={14} aria-hidden="true" />
-            <span>Sign out</span>
-          </button>
         </div>
       </header>
 

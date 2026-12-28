@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { GoogleGenAI } from '@google/genai';
-import { getServerOwnerSession } from '@/lib/auth';
+import { isLocalStudioRequest } from '@/lib/local-studio';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -9,9 +9,8 @@ export const dynamic = 'force-dynamic';
  * Owner-gated server-side GenAI route. Fails closed with 401/503.
  */
 export async function POST(request: NextRequest) {
-  const session = await getServerOwnerSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!isLocalStudioRequest(request.headers.get('host'))) {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
 
   const apiKey = process.env.GEMINI_API_KEY?.trim();

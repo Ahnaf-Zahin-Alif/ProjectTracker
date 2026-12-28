@@ -57,7 +57,13 @@ function barToneColor(tone: 'emerald' | 'copper' | 'orchid' | 'neutral'): string
   return 'var(--c1)';
 }
 
-export function PublicShowcaseClient({ data }: { data: PublicShowcaseDTO }) {
+export function PublicShowcaseClient({
+  data,
+  showStudioLink = false
+}: {
+  data: PublicShowcaseDTO;
+  showStudioLink?: boolean;
+}) {
   const [collapsed, setCollapsed] = useState(false);
   const [filter, setFilter] = useState<LogFilter>('all');
 
@@ -142,12 +148,14 @@ export function PublicShowcaseClient({ data }: { data: PublicShowcaseDTO }) {
           )}
         </div>
 
-        <div className="sidebar-footer">
-          <Link href="/studio" className="studio-quiet-link" aria-label="Owner Studio">
-            <Lock size={14} aria-hidden="true" />
-            {!collapsed && <span>Studio</span>}
-          </Link>
-        </div>
+        {showStudioLink && (
+          <div className="sidebar-footer">
+            <Link href="/studio" className="studio-quiet-link" aria-label="Owner Studio">
+              <Lock size={14} aria-hidden="true" />
+              {!collapsed && <span>Studio</span>}
+            </Link>
+          </div>
+        )}
       </aside>
 
       <main className="main-content">
@@ -369,10 +377,12 @@ export function PublicShowcaseClient({ data }: { data: PublicShowcaseDTO }) {
 
         <footer className="page-footer">
           <span>Now · Ahnaf</span>
-          <Link href="/studio" className="studio-quiet-link">
-            <Lock size={13} aria-hidden="true" />
-            <span>Studio</span>
-          </Link>
+          {showStudioLink && (
+            <Link href="/studio" className="studio-quiet-link">
+              <Lock size={13} aria-hidden="true" />
+              <span>Studio</span>
+            </Link>
+          )}
         </footer>
       </main>
     </div>

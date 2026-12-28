@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerOwnerSession } from '@/lib/auth';
+import { isLocalStudioRequest } from '@/lib/local-studio';
 import { getOwnerDbPool } from '@/lib/db';
 import type { ProjectStatus } from '@/lib/dto';
 
@@ -153,9 +153,8 @@ function validatePayload(body: unknown): { ok: true; projects: ValidatedProject[
 }
 
 export async function POST(request: NextRequest) {
-  const session = await getServerOwnerSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!isLocalStudioRequest(request.headers.get('host'))) {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
 
   const pool = getOwnerDbPool();

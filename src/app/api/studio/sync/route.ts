@@ -1,19 +1,18 @@
-import { NextResponse } from 'next/server';
-import { getServerOwnerSession } from '@/lib/auth';
+import { NextRequest, NextResponse } from 'next/server';
+import { isLocalStudioRequest } from '@/lib/local-studio';
 import { syncGitHubActivity } from '@/lib/github-sync';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
-export async function POST() {
-  const session = await getServerOwnerSession();
-  if (!session) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+export async function POST(request: NextRequest) {
+  if (!isLocalStudioRequest(request.headers.get('host'))) {
+    return NextResponse.json({ error: 'Not found' }, { status: 404 });
   }
 
   try {
-    const result = await syncGitHubActivity({ holder: `studio-${session.githubId}` });
+    const result = await syncGitHubActivity({ holder: 'local-studio' });
     return NextResponse.json(result, { status: 200 });
   } catch (err) {
     console.error('Manual studio sync failed:', err);

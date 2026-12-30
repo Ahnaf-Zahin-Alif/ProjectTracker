@@ -272,7 +272,15 @@ export function PublicShowcaseClient({
                     <div className="card-accent-bar" style={{ background: topAccentColor(project) }} />
 
                     <div className="card-head" style={{ marginBottom: 0 }}>
-                      <h3 className="card-title">{project.title}</h3>
+                      <h3 className="card-title">
+                        {project.repo_full_name && project.repo_url ? (
+                          <a href={project.repo_url} target="_blank" rel="noreferrer" className="ext-link">
+                            {project.title}
+                          </a>
+                        ) : (
+                          project.title
+                        )}
+                      </h3>
                       <StatusChip project={project} />
                     </div>
 

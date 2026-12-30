@@ -215,6 +215,7 @@ export function PublicShowcaseClient({
             referenceIso={data.generatedAtIso}
             filter={filter}
             onFilterChange={setFilter}
+            source={data.heatmapSource}
           />
 
           <section className="card" aria-labelledby="breakdown-heading">

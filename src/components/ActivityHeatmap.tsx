@@ -26,13 +26,15 @@ export interface ActivityHeatmapProps {
   referenceIso: string;
   filter: LogFilter;
   onFilterChange: (next: LogFilter) => void;
+  source?: 'github' | 'logs';
 }
 
 export function ActivityHeatmap({
   heatmap,
   referenceIso,
   filter,
-  onFilterChange
+  onFilterChange,
+  source = 'logs'
 }: ActivityHeatmapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [cellSize, setCellSize] = useState(12);
@@ -87,10 +89,12 @@ export function ActivityHeatmap({
       <div className="card-head">
         <div>
           <h2 id="heatmap-heading" className="card-title">
-            Activity heatmap
+            {source === 'github' ? 'GitHub commit heatmap' : 'Activity heatmap'}
           </h2>
           <div className="card-meta mono">
-            {totalUpdates} public update{totalUpdates === 1 ? '' : 's'} in the last 365 days
+            {source === 'github'
+              ? `${totalUpdates} GitHub contribution${totalUpdates === 1 ? '' : 's'} in the last 365 days`
+              : `${totalUpdates} public update${totalUpdates === 1 ? '' : 's'} in the last 365 days`}
           </div>
         </div>
 
@@ -211,8 +215,10 @@ export function ActivityHeatmap({
       <div className="heatmap-footer">
         <span className="mono">
           {hovered
-            ? `${hovered.dateKey}: ${hovered.count} update${hovered.count === 1 ? '' : 's'}`
-            : 'Asia/Dhaka calendar day · Monday-first 53×7 matrix'}
+            ? `${hovered.dateKey}: ${hovered.count} ${source === 'github' ? 'contribution' : 'update'}${hovered.count === 1 ? '' : 's'}`
+            : source === 'github'
+              ? 'GitHub contributions · Monday-first 53×7 matrix'
+              : 'Asia/Dhaka calendar day · Monday-first 53×7 matrix'}
         </span>
 
         <div className="heatmap-legend" aria-label="Activity intensity legend">

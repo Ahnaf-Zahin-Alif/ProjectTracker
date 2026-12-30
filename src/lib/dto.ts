@@ -65,6 +65,7 @@ export interface PublicShowcaseDTO {
   projects: PublicProjectDTO[];
   logs: PublicLogDTO[];
   heatmap: HeatmapMap;
+  heatmapSource?: 'github' | 'logs';
   breakdown: PublicBreakdownItem[];
 }
 

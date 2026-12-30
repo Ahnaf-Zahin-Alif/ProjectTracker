@@ -1,5 +1,6 @@
 import { getPublicDbPool } from './db';
 import { toDhakaDateKey } from './dates';
+import { fetchGitHubContributionHeatmap } from './github-heatmap';
 import type {
   HeatmapMap,
   LogSource,
@@ -137,8 +138,9 @@ export async function getPublicShowcase(): Promise<PublicShowcaseDTO> {
 
   const nowMs = Date.parse(generatedAtIso);
   const yearAgoIso = new Date(nowMs - 365 * 24 * 60 * 60 * 1000).toISOString();
+  const githubOwner = process.env.GITHUB_OWNER?.trim() || 'Ahnaf-Zahin-Alif';
 
-  const [projectsRes, logsRes] = await Promise.all([
+  const [projectsRes, logsRes, githubHeatmap] = await Promise.all([
     pool.query<PublicProjectRow>(
       `SELECT
         slug,
@@ -172,7 +174,8 @@ export async function getPublicShowcase(): Promise<PublicShowcaseDTO> {
        ORDER BY effective_at DESC
        LIMIT 1500`,
       [yearAgoIso]
-    )
+    ),
+    fetchGitHubContributionHeatmap(githubOwner)
   ]);
 
   const projects: PublicProjectDTO[] = projectsRes.rows.map((r) => {
@@ -203,13 +206,41 @@ export async function getPublicShowcase(): Promise<PublicShowcaseDTO> {
     effective_at: toIsoString(r.effective_at) ?? generatedAtIso
   }));
 
+  const logsHeatmap = buildHeatmapFromLogs(logs);
+  let heatmap: HeatmapMap = logsHeatmap;
+  let heatmapSource: 'github' | 'logs' = 'logs';
+
+  if (githubHeatmap) {
+    heatmapSource = 'github';
+    heatmap = { ...githubHeatmap.heatmap };
+    // Keep public note counts layered cleanly alongside GitHub commit counts.
+    for (const [dateKey, entry] of Object.entries(logsHeatmap)) {
+      if (entry.note > 0) {
+        const existing = heatmap[dateKey] ?? { code: 0, note: 0, total: 0 };
+        const note = entry.note;
+        heatmap[dateKey] = {
+          code: existing.code,
+          note,
+          total: existing.code + note
+        };
+      }
+    }
+  }
+
+  const breakdown = buildBreakdown(projects, logs).map((item) =>
+    githubHeatmap && item.label === 'Code updates'
+      ? { ...item, label: 'GitHub contributions', count: githubHeatmap.totalContributions }
+      : item
+  );
+
   return {
     generatedAtIso,
     dbConfigured: true,
     kpi: computeKpi(projects),
     projects,
     logs,
-    heatmap: buildHeatmapFromLogs(logs),
-    breakdown: buildBreakdown(projects, logs)
+    heatmap,
+    heatmapSource,
+    breakdown
   };
 }

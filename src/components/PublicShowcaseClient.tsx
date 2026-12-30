@@ -126,26 +126,6 @@ export function PublicShowcaseClient({
               {!collapsed && <span>Portfolio ↗</span>}
             </a>
           </nav>
-
-          {!collapsed && (
-            <div className="filter-stack" role="group" aria-label="Sidebar activity filter">
-              <div className="nav-label">Activity source</div>
-              {(['all', 'code', 'note'] as const).map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  className="filter-btn"
-                  aria-pressed={filter === option}
-                  onClick={() => setFilter(option)}
-                >
-                  <span aria-hidden="true">
-                    {option === 'code' ? '■' : option === 'note' ? '○' : '●'}
-                  </span>
-                  <span>{option === 'all' ? 'All updates' : option === 'code' ? 'Code' : 'Notes'}</span>
-                </button>
-              ))}
-            </div>
-          )}
         </div>
 
         {showStudioLink && (
